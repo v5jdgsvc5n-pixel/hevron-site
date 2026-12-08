@@ -4,6 +4,9 @@
   "outputDirectory": "dist",
   "cleanUrls": true,
   "trailingSlash": false,
+  "crons": [
+    { "path": "/api/manter-ativo", "schedule": "17 9 * * *" }
+  ],
   "redirects": [
     { "source": "/construir-casa-terrea", "destination": "/construir-casa-de-campo", "permanent": true },
     { "source": "/construir-casa-autoral", "destination": "/construir-casa-de-campo", "permanent": true },
