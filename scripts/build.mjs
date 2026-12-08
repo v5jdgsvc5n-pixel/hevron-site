@@ -161,7 +161,12 @@ function addMobileMenu(tree) {
 const MOBILE_CSS = `<style>
 .hv-mobile-menu{display:none}
 @media (max-width: 900px){
-  header .hv-desktop-nav, header .hv-actions{display:none !important}
+  header .hv-desktop-nav{display:none !important}
+  /* No celular, o botão principal fica no topo, ao lado da logo. "Seja parceiro" vai para o menu. */
+  header .hv-actions{margin-left:auto; flex-wrap:nowrap !important; flex-shrink:0}
+  header .hv-actions > button{display:none !important}
+  header .hv-actions > a{font-size:14px !important; padding:10px 14px !important; min-height:44px !important; white-space:nowrap}
+  html.hv-open header .hv-actions{display:none !important}
   header .hv-burger{display:inline-flex !important; margin-left:-10px}
   header > div{gap:8px !important; flex-wrap:nowrap !important}
   .hv-burger .hv-i-close{display:none}
@@ -178,6 +183,13 @@ const MOBILE_CSS = `<style>
   .hv-mobile-menu details[open] summary::after{transform:rotate(-135deg); margin-bottom:0}
   .hv-sub{display:flex; flex-direction:column; padding:4px 0 12px 16px; border-bottom:1px solid #EDE9E2}
   .hv-sub a{color:#3F3B35; text-decoration:none; font-size:17px; min-height:44px; display:flex; align-items:center}
+}
+@media (max-width: 400px){
+  header > div{padding-left:16px !important; padding-right:16px !important}
+  header a[aria-label^="Hevron"] > span{font-size:28px !important}
+  header .hv-actions > a{font-size:13.5px !important; padding:10px 12px !important}
+}
+@media (max-width: 900px){
   .hv-mobile-menu a.hv-cta{margin-top:24px; justify-content:center; background:#A84E28; color:#FFFFFF; border:0; border-radius:4px; font-weight:600; font-size:17px}
 }
 </style>`;
@@ -204,20 +216,40 @@ function removeOldCookieBanner(nodes) {
 
 const BTN = 'font: 600 15px Figtree, sans-serif; padding: 12px 18px; min-height: 44px; border: 1px solid #1C1B19; border-radius: 4px; cursor: pointer';
 const CONSENT_HTML = `<div id="hv-consent" role="dialog" aria-label="Preferências de cookies" hidden style="position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 40; max-width: 560px; margin-left: auto; background: #FFFFFF; color: #1C1B19; border: 1px solid #DED8CE; border-radius: 8px; padding: 24px; box-sizing: border-box; flex-direction: column; gap: 14px; box-shadow: 0 8px 28px rgba(28,27,25,0.18); font-family: Figtree, sans-serif; line-height: 1.5">
-<div style="font-weight: 600; font-size: 17px">Usamos cookies</div>
-<p style="margin: 0; color: #5A564F; font-size: 15px">Alguns são necessários para o site funcionar. Com a sua permissão, usamos também o Google Analytics para medir a audiência e o Pixel da Meta e o Google para medir os nossos anúncios. <a href="/politica-de-privacidade#cookies" style="color: #1C1B19">Saiba mais</a></p>
+<div class="hv-c-title" style="font-weight: 600; font-size: 17px">Usamos cookies</div>
+<p class="hv-c-text" style="margin: 0; color: #5A564F; font-size: 15px">Com a sua permissão, usamos cookies do Google Analytics, da Meta e do Google para medir a audiência e os nossos anúncios. <a href="/politica-de-privacidade#cookies" style="color: #1C1B19">Saiba mais</a></p>
 <div class="hv-prefs" hidden style="border-top: 1px solid #EDE9E2; padding-top: 12px; font-size: 15px">
 <label style="display: flex; gap: 12px; align-items: flex-start; min-height: 44px"><input type="checkbox" checked disabled style="width: 20px; height: 20px; margin: 2px 0 0; accent-color: #1C1B19"><span><strong>Necessários</strong><br><span style="color: #5A564F">Guardam a sua escolha sobre cookies. Sempre ativos.</span></span></label>
 <label style="display: flex; gap: 12px; align-items: flex-start; min-height: 44px; margin-top: 8px; cursor: pointer"><input type="checkbox" id="hv-ga" style="width: 20px; height: 20px; margin: 2px 0 0; accent-color: #1C1B19"><span><strong>Medição de audiência</strong><br><span style="color: #5A564F">Google Analytics: quantas pessoas visitam e quais páginas mais acessam.</span></span></label>
 <label style="display: flex; gap: 12px; align-items: flex-start; min-height: 44px; margin-top: 8px; cursor: pointer"><input type="checkbox" id="hv-ads" style="width: 20px; height: 20px; margin: 2px 0 0; accent-color: #1C1B19"><span><strong>Publicidade</strong><br><span style="color: #5A564F">Pixel da Meta e Google: medir os nossos anúncios e mostrá-los de novo a quem já visitou o site.</span></span></label>
 </div>
-<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<div class="hv-c-btns" style="display: flex; flex-wrap: wrap; gap: 10px">
 <button type="button" data-hv-c="recusar" style="${BTN}; background: #FFFFFF; color: #1C1B19">Recusar tudo</button>
 <button type="button" data-hv-c="personalizar" style="${BTN}; background: #FFFFFF; color: #1C1B19">Personalizar</button>
 <button type="button" data-hv-c="salvar" hidden style="${BTN}; background: #FFFFFF; color: #1C1B19">Salvar escolha</button>
 <button type="button" data-hv-c="aceitar" style="${BTN}; background: #1C1B19; color: #FFFFFF">Aceitar tudo</button>
 </div>
 </div>`;
+
+// Botão fixo do WhatsApp em todas as páginas. A mensagem pronta ajuda a saber que o contato veio do site.
+const WA_NUMBER = '5543988712083';
+const WA_TEXT = 'Olá! Vim pelo site da Hevron e gostaria de falar sobre um projeto.';
+const WA_HTML = `<a class="hv-wa" href="https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(WA_TEXT)}" target="_blank" rel="noopener" aria-label="Falar com a Hevron no WhatsApp"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.19 1.87.12.57-.09 1.76-.72 2-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35zM12.04 21.5h-.01a9.4 9.4 0 0 1-4.8-1.31l-.34-.2-3.57.93.95-3.48-.22-.36a9.43 9.43 0 0 1-1.45-5.02c0-5.21 4.24-9.45 9.46-9.45 2.52 0 4.9.99 6.68 2.77a9.4 9.4 0 0 1 2.76 6.69c0 5.21-4.24 9.45-9.46 9.45zm8.05-17.5A11.3 11.3 0 0 0 12.04.67C5.77.67.66 5.77.66 12.05c0 2 .52 3.96 1.52 5.69L.57 23.33l5.72-1.5a11.36 11.36 0 0 0 5.75 1.47h.01c6.27 0 11.38-5.1 11.38-11.38 0-3.04-1.18-5.9-3.34-8.05z"/></svg></a>`;
+const WA_CSS = `<style>
+.hv-wa{position:fixed; right:20px; bottom:20px; z-index:35; width:60px; height:60px; border-radius:50%; background:#25D366; color:#FFFFFF; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 20px rgba(28,27,25,0.28); transition:transform .2s ease}
+.hv-wa:hover{transform:scale(1.06)}
+.hv-wa:focus-visible{outline:3px solid #1C1B19; outline-offset:3px}
+html.hv-open .hv-wa, html.hv-consent-on .hv-wa{display:none}
+@media (max-width: 600px){
+  .hv-wa{right:16px; bottom:16px; width:56px; height:56px}
+  #hv-consent{left:12px !important; right:12px !important; bottom:12px !important; padding:16px !important; gap:10px !important}
+  #hv-consent .hv-c-title{display:none}
+  #hv-consent .hv-c-text{font-size:14px !important; line-height:1.45}
+  #hv-consent .hv-prefs{font-size:14px !important; max-height:45vh; overflow-y:auto}
+  #hv-consent .hv-c-btns{flex-wrap:nowrap !important; gap:8px !important}
+  #hv-consent .hv-c-btns button{flex:1 1 0; font-size:14px !important; padding:10px 6px !important; white-space:nowrap}
+}
+</style>`;
 
 const CONSENT_JS = `<script>
 (function () {
@@ -287,10 +319,12 @@ const CONSENT_JS = `<script>
     ga.checked = wantsGA(get()); ads.checked = wantsAds(get());
     prefs.hidden = !withPrefs; save.hidden = !withPrefs; custom.hidden = !!withPrefs;
     box.hidden = false; box.style.display = 'flex';
+    document.documentElement.classList.add('hv-consent-on');
   }
   function choose(v) {
     set(v);
     box.hidden = true; box.style.display = 'none';
+    document.documentElement.classList.remove('hv-consent-on');
     apply(v);
   }
   box.addEventListener('click', function (e) {
@@ -406,10 +440,12 @@ for (const file of files) {
 <meta property="og:locale" content="pt_BR">
 ${headExtra}
 ${hasMobileMenu ? MOBILE_CSS : ''}
+${WA_CSS}
 </head>
 <body>
 <div id="app">${appHtml}</div>
 ${hasMobileMenu ? MOBILE_JS : ''}
+${slug === 'comecar-projeto' ? '' : WA_HTML}
 ${CONSENT_HTML}
 ${CONSENT_JS}
 <script type="module" src="/js/${slug}.js"></script>
